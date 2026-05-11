@@ -1,0 +1,1773 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SignMed — Medical Sign Language Communication Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --bg: #06090f;
+        --bg2: #080d16;
+        --surface: #0c1220;
+        --card: #101828;
+        --card2: #131f30;
+        --border: #1a2840;
+        --border2: #243450;
+        --blue: #3b82f6;
+        --blue-dim: #3b82f614;
+        --blue-glow: #3b82f630;
+        --teal: #14b8a6;
+        --teal-dim: #14b8a614;
+        --green: #22c55e;
+        --green-dim: #22c55e14;
+        --amber: #f59e0b;
+        --text: #e8f0fe;
+        --text2: #94a3b8;
+        --text3: #4a6080;
+        --serif: "Instrument Serif", serif;
+        --sans: "Outfit", sans-serif;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        font-weight: 400;
+        overflow-x: hidden;
+        line-height: 1.6;
+      }
+
+      body.light {
+        --bg: #f5f7fb;
+        --bg2: #ffffff;
+        --surface: #ffffff;
+        --card: #ffffff;
+        --card2: #f1f5f9;
+        --border: #e2e8f0;
+        --border2: #cbd5e1;
+        --text: #0f172a;
+        --text2: #475569;
+        --text3: #94a3b8;
+      }
+
+      /* ══════════════════════════════════════
+       BACKGROUND ATMOSPHERE
+    ══════════════════════════════════════ */
+      .bg-mesh {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+      .bg-mesh::before {
+        content: "";
+        position: absolute;
+        width: 900px;
+        height: 900px;
+        background: radial-gradient(circle, #1d4ed820 0%, transparent 65%);
+        top: -200px;
+        left: -200px;
+        border-radius: 50%;
+      }
+      .bg-mesh::after {
+        content: "";
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(circle, #14b8a612 0%, transparent 65%);
+        bottom: 10%;
+        right: -100px;
+        border-radius: 50%;
+      }
+      .bg-grid {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background-image:
+          linear-gradient(var(--border) 1px, transparent 1px),
+          linear-gradient(90deg, var(--border) 1px, transparent 1px);
+        background-size: 48px 48px;
+        opacity: 0.25;
+      }
+
+      /* ══════════════════════════════════════
+       NAV
+    ══════════════════════════════════════ */
+      nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 3rem;
+        height: 68px;
+        background: rgba(6, 9, 15, 0.85);
+        backdrop-filter: blur(20px) saturate(1.5);
+        border-bottom: 1px solid var(--border);
+      }
+      .nav-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        text-decoration: none;
+      }
+      .nav-logo {
+        width: 38px;
+        height: 38px;
+        background: var(--blue);
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-size: 1rem;
+        box-shadow: 0 0 20px #3b82f450;
+      }
+      .nav-name {
+        font-family: var(--serif);
+        font-size: 1.35rem;
+        color: var(--text);
+        font-style: italic;
+      }
+      .nav-center {
+        display: flex;
+        gap: 0.2rem;
+      }
+      .nav-link {
+        padding: 0.45rem 1rem;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--text2);
+        text-decoration: none;
+        transition: all 0.2s;
+      }
+      .nav-link:hover {
+        color: var(--text);
+        background: var(--card);
+      }
+      .nav-right {
+        display: flex;
+        gap: 0.7rem;
+        align-items: center;
+      }
+      .nav-btn {
+        padding: 0.5rem 1.3rem;
+        border-radius: 9px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.22s;
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-family: var(--sans);
+      }
+      .nav-btn-ghost {
+        color: var(--text2);
+        border: 1px solid var(--border2);
+        background: transparent;
+      }
+      .nav-btn-ghost:hover {
+        color: var(--text);
+        background: var(--card);
+      }
+      .nav-btn-solid {
+        color: #fff;
+        background: var(--blue);
+        border: 1px solid var(--blue);
+        box-shadow: 0 0 20px #3b82f430;
+      }
+      .nav-btn-solid:hover {
+        background: #2563eb;
+        box-shadow: 0 0 28px #3b82f450;
+      }
+
+      /* ══════════════════════════════════════
+       HERO
+    ══════════════════════════════════════ */
+      .hero {
+        position: relative;
+        z-index: 1;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 120px 2rem 80px;
+      }
+      .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--teal);
+        background: var(--teal-dim);
+        border: 1px solid #14b8a630;
+        padding: 0.38rem 1.1rem;
+        border-radius: 20px;
+        margin-bottom: 2rem;
+        animation: fadeUp 0.7s ease both;
+      }
+      .hero-badge-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--teal);
+        animation: blink 1.6s ease-in-out infinite;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.2;
+        }
+      }
+
+      .hero-title {
+        font-family: var(--serif);
+        font-size: clamp(3rem, 7vw, 5.5rem);
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        margin-bottom: 1.5rem;
+        animation: fadeUp 0.8s 0.1s ease both;
+      }
+      .hero-title em {
+        font-style: italic;
+        color: var(--blue);
+      }
+      .hero-title .line2 {
+        display: block;
+        color: var(--text2);
+        font-size: 0.78em;
+      }
+
+      .hero-sub {
+        font-size: clamp(1rem, 2vw, 1.15rem);
+        color: var(--text2);
+        line-height: 1.75;
+        max-width: 580px;
+        margin: 0 auto 2.8rem;
+        animation: fadeUp 0.8s 0.2s ease both;
+      }
+
+      .hero-ctas {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        animation: fadeUp 0.8s 0.3s ease both;
+      }
+      .cta-btn {
+        padding: 0.85rem 2.2rem;
+        border-radius: 12px;
+        font-size: 1rem;
+        font-weight: 600;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        transition: all 0.22s;
+        font-family: var(--sans);
+      }
+      .cta-primary {
+        background: var(--blue);
+        color: #fff;
+        border: 1px solid var(--blue);
+        box-shadow: 0 0 30px #3b82f440;
+      }
+      .cta-primary:hover {
+        background: #2563eb;
+        transform: translateY(-2px);
+        box-shadow: 0 0 40px #3b82f460;
+      }
+      .cta-secondary {
+        background: var(--card);
+        color: var(--text);
+        border: 1px solid var(--border2);
+      }
+      .cta-secondary:hover {
+        background: var(--card2);
+        transform: translateY(-2px);
+        border-color: var(--blue-glow);
+      }
+
+      /* hero stat bar */
+      .hero-stats {
+        margin-top: 5rem;
+        display: flex;
+        gap: 3rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        animation: fadeUp 0.8s 0.4s ease both;
+      }
+      .stat {
+        text-align: center;
+      }
+      .stat-num {
+        font-family: var(--serif);
+        font-size: 2.2rem;
+        font-style: italic;
+        color: var(--text);
+        line-height: 1;
+      }
+      .stat-lbl {
+        font-size: 0.75rem;
+        color: var(--text3);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin-top: 0.3rem;
+      }
+
+      /* hero separator */
+      .stat-sep {
+        width: 1px;
+        background: var(--border2);
+        align-self: stretch;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(24px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* scroll arrow */
+      .scroll-hint {
+        position: absolute;
+        bottom: 2.5rem;
+        left: 50%;
+        transform: translateX(-50%);
+        color: var(--text3);
+        font-size: 0.75rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.4rem;
+        animation: fadeUp 1s 0.8s ease both;
+      }
+      .scroll-arrow {
+        animation: bounce 1.6s ease-in-out infinite;
+      }
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(6px);
+        }
+      }
+
+      /* ══════════════════════════════════════
+       SECTION SHARED STYLES
+    ══════════════════════════════════════ */
+      section {
+        position: relative;
+        z-index: 1;
+      }
+      .section-wrap {
+        max-width: 1140px;
+        margin: 0 auto;
+        padding: 0 2rem;
+      }
+      .section-pad {
+        padding: 7rem 0;
+      }
+      .eyebrow {
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        display: inline-block;
+        margin-bottom: 1rem;
+        padding: 0.3rem 0.9rem;
+        border-radius: 16px;
+      }
+      .eyebrow-blue {
+        color: var(--blue);
+        background: var(--blue-dim);
+        border: 1px solid var(--blue-glow);
+      }
+      .eyebrow-teal {
+        color: var(--teal);
+        background: var(--teal-dim);
+        border: 1px solid #14b8a630;
+      }
+      .eyebrow-green {
+        color: var(--green);
+        background: var(--green-dim);
+        border: 1px solid #22c55e30;
+      }
+      .section-title {
+        font-family: var(--serif);
+        font-size: clamp(2rem, 4vw, 3rem);
+        line-height: 1.12;
+        margin-bottom: 1rem;
+      }
+      .section-sub {
+        font-size: 1rem;
+        color: var(--text2);
+        line-height: 1.7;
+        max-width: 560px;
+      }
+      .centered {
+        text-align: center;
+      }
+      .centered .section-sub {
+        margin: 0 auto;
+      }
+
+      /* divider line */
+      .divider {
+        position: relative;
+        z-index: 1;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--border2),
+          transparent
+        );
+      }
+
+      /* ══════════════════════════════════════
+       LAUNCH PORTAL — two big cards
+    ══════════════════════════════════════ */
+      .portal-section {
+        padding: 5rem 0 7rem;
+      }
+      .portal-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-top: 3.5rem;
+      }
+      .portal-card {
+        position: relative;
+        overflow: hidden;
+        background: var(--card);
+        border: 1px solid var(--border2);
+        border-radius: 20px;
+        padding: 2.8rem 2.4rem;
+        text-decoration: none;
+        color: var(--text);
+        display: flex;
+        flex-direction: column;
+        gap: 1.2rem;
+        transition: all 0.28s;
+        group: true;
+      }
+      .portal-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        transition: opacity 0.28s;
+        border-radius: inherit;
+      }
+      .portal-card.pc-patient::before {
+        background: radial-gradient(
+          circle at 10% 10%,
+          #22c55e12,
+          transparent 55%
+        );
+      }
+      .portal-card.pc-doctor::before {
+        background: radial-gradient(
+          circle at 10% 10%,
+          #3b82f612,
+          transparent 55%
+        );
+      }
+      .portal-card:hover {
+        transform: translateY(-5px);
+      }
+      .portal-card.pc-patient:hover {
+        border-color: #22c55e60;
+        box-shadow: 0 12px 50px #22c55e18;
+      }
+      .portal-card.pc-doctor:hover {
+        border-color: #3b82f660;
+        box-shadow: 0 12px 50px #3b82f618;
+      }
+      .portal-card:hover::before {
+        opacity: 1;
+      }
+
+      .portal-icon {
+        width: 64px;
+        height: 64px;
+        border-radius: 18px;
+        display: grid;
+        place-items: center;
+        font-size: 1.7rem;
+        flex-shrink: 0;
+      }
+      .pi-green {
+        background: #22c55e16;
+        color: var(--green);
+        border: 1px solid #22c55e30;
+      }
+      .pi-blue {
+        background: #3b82f616;
+        color: var(--blue);
+        border: 1px solid #3b82f630;
+      }
+
+      .portal-role {
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 0.3rem;
+      }
+      .portal-role.g {
+        color: var(--green);
+      }
+      .portal-role.b {
+        color: var(--blue);
+      }
+
+      .portal-title {
+        font-family: var(--serif);
+        font-size: 1.9rem;
+        line-height: 1.1;
+      }
+      .portal-desc {
+        font-size: 0.9rem;
+        color: var(--text2);
+        line-height: 1.6;
+      }
+
+      .portal-features {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+        margin-top: 0.4rem;
+      }
+      .pf-item {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 0.83rem;
+        color: var(--text2);
+      }
+      .pf-item i {
+        font-size: 0.7rem;
+        width: 16px;
+        text-align: center;
+      }
+      .pf-item.g i {
+        color: var(--green);
+      }
+      .pf-item.b i {
+        color: var(--blue);
+      }
+
+      .portal-cta {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        font-size: 0.9rem;
+        font-weight: 700;
+        margin-top: auto;
+        padding: 0.75rem 1.6rem;
+        border-radius: 10px;
+        transition: all 0.2s;
+      }
+      .portal-cta.g {
+        background: #22c55e18;
+        color: var(--green);
+        border: 1px solid #22c55e40;
+      }
+      .portal-cta.g:hover {
+        background: #22c55e28;
+      }
+      .portal-cta.b {
+        background: #3b82f618;
+        color: var(--blue);
+        border: 1px solid #3b82f640;
+      }
+      .portal-cta.b:hover {
+        background: #3b82f628;
+      }
+      .cta-arr {
+        transition: transform 0.2s;
+      }
+      .portal-card:hover .cta-arr {
+        transform: translateX(5px);
+      }
+
+      /* ══════════════════════════════════════
+       HOW IT WORKS  — timeline
+    ══════════════════════════════════════ */
+      .how-section {
+        padding: 7rem 0;
+        background: var(--surface);
+      }
+      .how-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2rem;
+        margin-top: 4rem;
+        position: relative;
+      }
+      /* connector line */
+      .how-grid::before {
+        content: "";
+        position: absolute;
+        top: 32px;
+        left: calc(16.66% + 20px);
+        right: calc(16.66% + 20px);
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          var(--green),
+          var(--blue),
+          var(--teal)
+        );
+        opacity: 0.5;
+        z-index: 0;
+      }
+      .how-step {
+        background: var(--card);
+        border: 1px solid var(--border2);
+        border-radius: 18px;
+        padding: 2rem 1.7rem;
+        position: relative;
+        z-index: 1;
+        transition:
+          transform 0.25s,
+          border-color 0.25s;
+      }
+      .how-step:hover {
+        transform: translateY(-4px);
+      }
+      .how-step:nth-child(1):hover {
+        border-color: #22c55e60;
+      }
+      .how-step:nth-child(2):hover {
+        border-color: #3b82f660;
+      }
+      .how-step:nth-child(3):hover {
+        border-color: #14b8a660;
+      }
+
+      .step-num-badge {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 0.95rem;
+        display: grid;
+        place-items: center;
+        margin-bottom: 1.2rem;
+      }
+      .snb-1 {
+        background: #22c55e18;
+        color: var(--green);
+        border: 1px solid #22c55e40;
+      }
+      .snb-2 {
+        background: #3b82f618;
+        color: var(--blue);
+        border: 1px solid #3b82f640;
+      }
+      .snb-3 {
+        background: #14b8a618;
+        color: var(--teal);
+        border: 1px solid #14b8a640;
+      }
+
+      .how-step-who {
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin-bottom: 0.35rem;
+      }
+      .who-1 {
+        color: var(--green);
+      }
+      .who-2 {
+        color: var(--blue);
+      }
+      .who-3 {
+        color: var(--teal);
+      }
+      .how-step-title {
+        font-family: var(--serif);
+        font-size: 1.4rem;
+        margin-bottom: 0.6rem;
+      }
+      .how-step-desc {
+        font-size: 0.85rem;
+        color: var(--text2);
+        line-height: 1.6;
+      }
+
+      /* ══════════════════════════════════════
+       FEATURES GRID
+    ══════════════════════════════════════ */
+      .features-section {
+        padding: 7rem 0;
+      }
+      .feat-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.2rem;
+        margin-top: 4rem;
+      }
+      .feat-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.8rem 1.6rem;
+        transition: all 0.22s;
+      }
+      .feat-card:hover {
+        border-color: var(--border2);
+        transform: translateY(-3px);
+        background: var(--card2);
+      }
+      .feat-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 13px;
+        display: grid;
+        place-items: center;
+        font-size: 1.1rem;
+        margin-bottom: 1.1rem;
+      }
+      .fi-blue {
+        background: #3b82f616;
+        color: var(--blue);
+        border: 1px solid #3b82f630;
+      }
+      .fi-teal {
+        background: #14b8a616;
+        color: var(--teal);
+        border: 1px solid #14b8a630;
+      }
+      .fi-green {
+        background: #22c55e16;
+        color: var(--green);
+        border: 1px solid #22c55e30;
+      }
+      .fi-amber {
+        background: #f59e0b16;
+        color: var(--amber);
+        border: 1px solid #f59e0b30;
+      }
+      .fi-purple {
+        background: #8b5cf616;
+        color: #a78bfa;
+        border: 1px solid #8b5cf630;
+      }
+      .fi-rose {
+        background: #f43f5e16;
+        color: #fb7185;
+        border: 1px solid #f43f5e30;
+      }
+      .feat-title {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+      }
+      .feat-desc {
+        font-size: 0.83rem;
+        color: var(--text2);
+        line-height: 1.6;
+      }
+
+      /* ══════════════════════════════════════
+       VOCAB — supported signs
+    ══════════════════════════════════════ */
+      .vocab-section {
+        padding: 5rem 0;
+        background: var(--surface);
+      }
+      .vocab-chips {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.7rem;
+        margin-top: 2.5rem;
+      }
+      .vocab-chip {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        background: var(--card);
+        border: 1px solid var(--border2);
+        border-radius: 40px;
+        padding: 0.55rem 1.2rem;
+        font-size: 0.85rem;
+        font-weight: 500;
+        color: var(--text);
+        transition: all 0.2s;
+        cursor: default;
+      }
+      .vocab-chip:hover {
+        border-color: var(--blue-glow);
+        background: var(--card2);
+        transform: scale(1.04);
+      }
+      .vocab-chip i {
+        font-size: 0.9rem;
+        color: var(--blue);
+      }
+
+      /* ══════════════════════════════════════
+       WHY SIGNMED — two-col
+    ══════════════════════════════════════ */
+      .why-section {
+        padding: 7rem 0;
+      }
+      .why-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5rem;
+        align-items: center;
+      }
+      .why-visual {
+        position: relative;
+        height: 420px;
+      }
+      /* stacked cards visual */
+      .wv-card {
+        position: absolute;
+        background: var(--card);
+        border: 1px solid var(--border2);
+        border-radius: 16px;
+        padding: 1.4rem 1.5rem;
+        width: 260px;
+      }
+      .wv-card-1 {
+        top: 0;
+        left: 0;
+      }
+      .wv-card-2 {
+        top: 90px;
+        left: 80px;
+        border-color: #3b82f640;
+        background: var(--card2);
+      }
+      .wv-card-3 {
+        top: 200px;
+        left: 20px;
+        border-color: #14b8a640;
+      }
+      .wv-card-label {
+        font-size: 0.65rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+      }
+      .wv-card-value {
+        font-family: var(--serif);
+        font-size: 1.5rem;
+      }
+      .wvc-green {
+        color: var(--green);
+      }
+      .wvc-blue {
+        color: var(--blue);
+      }
+      .wvc-teal {
+        color: var(--teal);
+      }
+
+      .why-points {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+        margin-top: 2rem;
+      }
+      .why-point {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+      }
+      .wp-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        font-size: 0.9rem;
+        margin-top: 0.1rem;
+      }
+      .wp-title {
+        font-size: 0.95rem;
+        font-weight: 600;
+        margin-bottom: 0.28rem;
+      }
+      .wp-desc {
+        font-size: 0.82rem;
+        color: var(--text2);
+        line-height: 1.55;
+      }
+
+      /* ══════════════════════════════════════
+       TESTIMONIAL / IMPACT
+    ══════════════════════════════════════ */
+      .impact-section {
+        padding: 6rem 0;
+        background: var(--surface);
+      }
+      .impact-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1.5rem;
+        margin-top: 3.5rem;
+      }
+      .impact-card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 1.8rem 1.5rem;
+        text-align: center;
+      }
+      .impact-num {
+        font-family: var(--serif);
+        font-size: 2.8rem;
+        font-style: italic;
+        line-height: 1;
+        margin-bottom: 0.4rem;
+      }
+      .impact-lbl {
+        font-size: 0.78rem;
+        color: var(--text2);
+        line-height: 1.4;
+      }
+
+      /* ══════════════════════════════════════
+       CTA BANNER
+    ══════════════════════════════════════ */
+      .cta-section {
+        padding: 7rem 0;
+      }
+      .cta-banner {
+        background: linear-gradient(
+          135deg,
+          #0f1f3d 0%,
+          #0a1628 50%,
+          #0d1f38 100%
+        );
+        border: 1px solid var(--border2);
+        border-radius: 28px;
+        padding: 5rem 4rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .cta-banner::before {
+        content: "";
+        position: absolute;
+        width: 500px;
+        height: 500px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #3b82f620, transparent 65%);
+        top: -150px;
+        left: 50%;
+        transform: translateX(-50%);
+        pointer-events: none;
+      }
+      .cta-banner-title {
+        font-family: var(--serif);
+        font-size: clamp(2rem, 4vw, 3.2rem);
+        line-height: 1.15;
+        margin-bottom: 1.2rem;
+        position: relative;
+        z-index: 1;
+      }
+      .cta-banner-sub {
+        font-size: 1rem;
+        color: var(--text2);
+        max-width: 520px;
+        margin: 0 auto 2.5rem;
+        line-height: 1.7;
+        position: relative;
+        z-index: 1;
+      }
+      .cta-banner-btns {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* ══════════════════════════════════════
+       FOOTER
+    ══════════════════════════════════════ */
+      footer {
+        background: var(--card);
+        border-top: 1px solid var(--border);
+        padding: 3rem 0 2rem;
+      }
+      .footer-inner {
+        max-width: 1140px;
+        margin: 0 auto;
+        padding: 0 2rem;
+      }
+      .footer-top {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1fr 1fr;
+        gap: 3rem;
+        padding-bottom: 2.5rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .footer-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin-bottom: 1rem;
+        text-decoration: none;
+      }
+      .footer-logo {
+        width: 32px;
+        height: 32px;
+        background: var(--blue);
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-size: 0.85rem;
+      }
+      .footer-brand-name {
+        font-family: var(--serif);
+        font-size: 1.2rem;
+        font-style: italic;
+        color: var(--text);
+      }
+      .footer-tagline {
+        font-size: 0.82rem;
+        color: var(--text2);
+        line-height: 1.6;
+      }
+      .footer-col-title {
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--text3);
+        margin-bottom: 1rem;
+      }
+      .footer-links {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+      }
+      .footer-link {
+        font-size: 0.84rem;
+        color: var(--text2);
+        text-decoration: none;
+        transition: color 0.18s;
+      }
+      .footer-link:hover {
+        color: var(--blue);
+      }
+      .footer-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 1.8rem;
+        font-size: 0.78rem;
+        color: var(--text3);
+      }
+      .footer-badge {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.72rem;
+        color: var(--green);
+        font-weight: 600;
+      }
+      .footer-badge::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--green);
+        animation: blink 1.6s infinite;
+      }
+
+      /* ══════════════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════════════ */
+      @media (max-width: 960px) {
+        .portal-grid {
+          grid-template-columns: 1fr;
+        }
+        .how-grid {
+          grid-template-columns: 1fr;
+        }
+        .how-grid::before {
+          display: none;
+        }
+        .feat-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .impact-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .why-grid {
+          grid-template-columns: 1fr;
+        }
+        .why-visual {
+          height: 280px;
+        }
+        .footer-top {
+          grid-template-columns: 1fr 1fr;
+        }
+        nav .nav-center {
+          display: none;
+        }
+      }
+      @media (max-width: 600px) {
+        nav {
+          padding: 0 1.5rem;
+        }
+        .feat-grid {
+          grid-template-columns: 1fr;
+        }
+        .impact-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .footer-top {
+          grid-template-columns: 1fr;
+        }
+        .hero-stats {
+          gap: 1.5rem;
+        }
+        .cta-banner {
+          padding: 3rem 1.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bg-mesh"></div>
+    <div class="bg-grid"></div>
+
+    <!-- ══════════ NAV ══════════ -->
+    <nav>
+      <a href="/" class="nav-brand">
+        <div class="nav-logo"><i class="fas fa-hands"></i></div>
+        <span class="nav-name">SignMed</span>
+      </a>
+      <div class="nav-center">
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#how" class="nav-link">How It Works</a>
+        <a href="#vocab" class="nav-link">Vocabulary</a>
+        <a href="#why" class="nav-link">About</a>
+      </div>
+      <div class="nav-right">
+        <a href="/patient" class="nav-btn nav-btn-ghost"
+          ><i class="fas fa-hand-sparkles"></i> Patient</a
+        >
+        <a href="/doctor" class="nav-btn nav-btn-solid"
+          ><i class="fas fa-stethoscope"></i> Doctor</a
+        >
+        <!-- THEME TOGGLE -->
+        <button id="themeToggle" class="nav-btn nav-btn-ghost">
+          <i class="fas fa-moon"></i>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ══════════ HERO ══════════ -->
+    <section class="hero">
+      <div class="hero-badge">
+        <span class="hero-badge-dot"></span>
+        Real-Time Medical Sign Language Communication
+      </div>
+      <h1 class="hero-title">
+        Every patient deserves<br />
+        to be <em>heard</em>
+        <span class="line2">even in silence</span>
+      </h1>
+      <p class="hero-sub">
+        SignMed bridges the communication gap between deaf or mute patients and
+        medical professionals - using AI-powered sign language detection and
+        instant video response, in real time.
+      </p>
+      <div class="hero-ctas">
+        <a href="/patient" class="cta-btn cta-primary">
+          <i class="fas fa-hand-sparkles"></i> Open Patient Screen
+        </a>
+        <a href="/doctor" class="cta-btn cta-secondary">
+          <i class="fas fa-stethoscope"></i> Open Doctor Screen
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-num">Real-Time</div>
+          <div class="stat-lbl">Sign Detection</div>
+        </div>
+        <div class="stat-sep"></div>
+        <div class="stat">
+          <div class="stat-num">211+</div>
+          <div class="stat-lbl">Sign Videos</div>
+        </div>
+        <div class="stat-sep"></div>
+        <div class="stat">
+          <div class="stat-num">2-Way</div>
+          <div class="stat-lbl">Communication</div>
+        </div>
+        <div class="stat-sep"></div>
+        <div class="stat">
+          <div class="stat-num">Zero</div>
+          <div class="stat-lbl">Delay Sync</div>
+        </div>
+      </div>
+      <div class="scroll-hint">
+        <span>Scroll to explore</span>
+        <i class="fas fa-chevron-down scroll-arrow"></i>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ══════════ LAUNCH PORTAL ══════════ -->
+    <section id="portal">
+      <div class="section-wrap portal-section">
+        <div class="centered">
+          <span class="eyebrow eyebrow-blue">Choose Your Role</span>
+          <h2 class="section-title">Two screens. One conversation.</h2>
+          <p class="section-sub">
+            Open each screen on a separate device or browser tab. The system
+            keeps both sides in perfect sync, no setup needed.
+          </p>
+        </div>
+        <div class="portal-grid">
+          <!-- Patient -->
+          <a href="/patient" class="portal-card pc-patient">
+            <div class="portal-icon pi-green">
+              <i class="fas fa-hand-sparkles"></i>
+            </div>
+            <div>
+              <div class="portal-role g">Patient</div>
+              <div class="portal-title">Sign Language<br />to Text</div>
+            </div>
+            <p class="portal-desc">
+              The patient faces the camera and signs naturally. The AI model
+              detects gestures in real time, converts them to text, and
+              instantly transmits the message to the doctor's screen.
+            </p>
+            <div class="portal-features">
+              <div class="pf-item g">
+                <i class="fas fa-circle-check"></i> Live camera sign detection
+              </div>
+              <div class="pf-item g">
+                <i class="fas fa-circle-check"></i> Instant text transcription
+              </div>
+              <div class="pf-item g">
+                <i class="fas fa-circle-check"></i> Doctor's reply shown as sign
+                videos
+              </div>
+              <div class="pf-item g">
+                <i class="fas fa-circle-check"></i> Text-to-speech for audio
+                output
+              </div>
+            </div>
+            <span class="portal-cta g">
+              Open Patient Screen <i class="fas fa-arrow-right cta-arr"></i>
+            </span>
+          </a>
+
+          <!-- Doctor -->
+          <a href="/doctor" class="portal-card pc-doctor">
+            <div class="portal-icon pi-blue">
+              <i class="fas fa-stethoscope"></i>
+            </div>
+            <div>
+              <div class="portal-role b">Doctor</div>
+              <div class="portal-title">Text to<br />Sign Language</div>
+            </div>
+            <p class="portal-desc">
+              The doctor reads the patient's signed messages as text, then types
+              a reply using the keyboard or quick-phrase buttons. Replies are
+              instantly converted to sign-language videos on the patient's
+              screen.
+            </p>
+            <div class="portal-features">
+              <div class="pf-item b">
+                <i class="fas fa-circle-check"></i> Patient's signing shown as
+                live text
+              </div>
+              <div class="pf-item b">
+                <i class="fas fa-circle-check"></i> Type or use quick medical
+                phrases
+              </div>
+              <div class="pf-item b">
+                <i class="fas fa-circle-check"></i> Auto-converted to sign video
+                queue
+              </div>
+              <div class="pf-item b">
+                <i class="fas fa-circle-check"></i> Confidence score display
+              </div>
+            </div>
+            <span class="portal-cta b">
+              Open Doctor Screen <i class="fas fa-arrow-right cta-arr"></i>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ══════════ HOW IT WORKS ══════════ -->
+    <section id="how" class="how-section">
+      <div class="section-wrap">
+        <div class="centered">
+          <span class="eyebrow eyebrow-teal">Workflow</span>
+          <h2 class="section-title">How the conversation flows</h2>
+          <p class="section-sub">
+            Three steps. Two people. Zero communication barrier.
+          </p>
+        </div>
+        <div class="how-grid">
+          <div class="how-step">
+            <div class="step-num-badge snb-1">01</div>
+            <div class="how-step-who who-1">Patient</div>
+            <div class="how-step-title">Patient signs to the camera</div>
+            <div class="how-step-desc">
+              The patient performs sign language gestures in front of their
+              device camera. Our AI model trained on medical signs, detects each
+              gesture in under 500ms and builds a sentence word by word,
+              displayed in real time.
+            </div>
+          </div>
+          <div class="how-step">
+            <div class="step-num-badge snb-2">02</div>
+            <div class="how-step-who who-2">Doctor</div>
+            <div class="how-step-title">Doctor reads &amp; replies</div>
+            <div class="how-step-desc">
+              The patient's signed message appears as text on the doctor's
+              screen instantly. The doctor types a response or selects a quick
+              medical phrase. No sign language knowledge required, the system
+              handles the translation automatically.
+            </div>
+          </div>
+          <div class="how-step">
+            <div class="step-num-badge snb-3">03</div>
+            <div class="how-step-who who-3">Patient</div>
+            <div class="how-step-title">Patient receives sign videos</div>
+            <div class="how-step-desc">
+              The doctor's typed text is matched to a library of 211+ sign
+              language video clips and played sequentially on the patient's
+              screen - word by word, with near-zero gap between clips using our
+              A/B preload system.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ══════════ FEATURES ══════════ -->
+    <section id="features" class="features-section">
+      <div class="section-wrap">
+        <div class="centered">
+          <span class="eyebrow eyebrow-blue">Capabilities</span>
+          <h2 class="section-title">Built for critical moments</h2>
+          <p class="section-sub">
+            Every feature is designed with one goal: clear, fast, dignified
+            communication between patient and doctor.
+          </p>
+        </div>
+        <div class="feat-grid">
+          <div class="feat-card">
+            <div class="feat-icon fi-blue"><i class="fas fa-camera"></i></div>
+            <div class="feat-title">Real-Time Sign Detection</div>
+            <div class="feat-desc">
+              Live video feed processed every 500ms using a trained AI model.
+              Detects hand gestures with confidence scoring and builds sentences
+              progressively.
+            </div>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon fi-teal">
+              <i class="fas fa-arrows-left-right"></i>
+            </div>
+            <div class="feat-title">Bidirectional Communication</div>
+            <div class="feat-desc">
+              Both screens communicate simultaneously. Patient signs → Doctor
+              reads. Doctor types → Patient sees sign videos. True two-way
+              medical dialogue.
+            </div>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon fi-green"><i class="fas fa-bolt"></i></div>
+            <div class="feat-title">Zero-Gap Video Playback</div>
+            <div class="feat-desc">
+              A/B dual-video preloading ensures sign video clips play
+              back-to-back with no loading gap between words — just like natural
+              speech pacing.
+            </div>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon fi-amber">
+              <i class="fas fa-volume-up"></i>
+            </div>
+            <div class="feat-title">Text-to-Speech Output</div>
+            <div class="feat-desc">
+              Patient's transcribed message can be read aloud using the
+              browser's Speech Synthesis API so medical staff can hear it
+              without reading.
+            </div>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon fi-purple">
+              <i class="fas fa-comment-medical"></i>
+            </div>
+            <div class="feat-title">Medical Quick Phrases</div>
+            <div class="feat-desc">
+              Doctors can tap pre-loaded medical phrases like "How are you
+              feeling?" or "Do you have pain?" — reducing typing time in urgent
+              situations.
+            </div>
+          </div>
+          <div class="feat-card">
+            <div class="feat-icon fi-rose">
+              <i class="fas fa-gauge-high"></i>
+            </div>
+            <div class="feat-title">Confidence Scoring</div>
+            <div class="feat-desc">
+              Every detected gesture shows a real-time confidence percentage so
+              medical staff can assess recognition accuracy and ask the patient
+              to repeat if needed.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ══════════ VOCABULARY ══════════ -->
+    <section id="vocab" class="vocab-section">
+      <div class="section-wrap">
+        <div class="centered">
+          <span class="eyebrow eyebrow-green">Sign Library</span>
+          <h2 class="section-title">Supported medical vocabulary</h2>
+          <p class="section-sub">
+            211+ pre-recorded sign language clips covering emergency terms, body
+            parts, conditions, and common doctor phrases.
+          </p>
+        </div>
+        <div class="vocab-chips">
+          <div class="vocab-chip"><i class="fas fa-lungs"></i> Breathless</div>
+          <div class="vocab-chip"><i class="fas fa-snowflake"></i> Cold</div>
+          <div class="vocab-chip">
+            <i class="fas fa-head-side-cough"></i> Cough
+          </div>
+          <div class="vocab-chip"><i class="fas fa-hand"></i> Help</div>
+          <div class="vocab-chip"><i class="fas fa-face-dizzy"></i> Vomit</div>
+          <div class="vocab-chip"><i class="fas fa-heart-pulse"></i> Pain</div>
+          <div class="vocab-chip"><i class="fas fa-fire"></i> Fever</div>
+          <div class="vocab-chip">
+            <i class="fas fa-face-sad-tear"></i> Hurt
+          </div>
+          <div class="vocab-chip">
+            <i class="fas fa-person-walking"></i> Walk
+          </div>
+          <div class="vocab-chip"><i class="fas fa-pills"></i> Medicine</div>
+          <div class="vocab-chip"><i class="fas fa-hospital"></i> Hospital</div>
+          <div class="vocab-chip">
+            <i class="fas fa-stethoscope"></i> Doctor
+          </div>
+          <div class="vocab-chip"><i class="fas fa-user-nurse"></i> Nurse</div>
+          <div class="vocab-chip"><i class="fas fa-droplet"></i> Water</div>
+          <div class="vocab-chip"><i class="fas fa-bed"></i> Sleep</div>
+          <div class="vocab-chip">
+            <i class="fas fa-triangle-exclamation"></i> Emergency
+          </div>
+          <div class="vocab-chip">
+            <i class="fas fa-thumbs-up"></i> Yes / No
+          </div>
+          <div class="vocab-chip">
+            <i class="fas fa-ellipsis"></i> 200+ more signs
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ══════════ WHY SIGNMED ══════════ -->
+    <section id="why" class="why-section">
+      <div class="section-wrap">
+        <div class="why-grid">
+          <div class="why-visual">
+            <div class="wv-card wv-card-1">
+              <div class="wv-card-label">Sign Detected</div>
+              <div class="wv-card-value wvc-green">
+                <i
+                  class="fas fa-hand"
+                  style="font-size: 1.1rem; margin-right: 0.4rem"
+                ></i
+                >Help
+              </div>
+            </div>
+            <div class="wv-card wv-card-2">
+              <div class="wv-card-label">Translation</div>
+              <div
+                class="wv-card-value wvc-blue"
+                style="font-size: 1.1rem; font-family: var(--sans)"
+              >
+                "I need help right now"
+              </div>
+            </div>
+            <div class="wv-card wv-card-3">
+              <div class="wv-card-label">Confidence Score</div>
+              <div class="wv-card-value wvc-teal">94.7%</div>
+            </div>
+          </div>
+          <div>
+            <span class="eyebrow eyebrow-teal">Our Mission</span>
+            <h2 class="section-title">Why SignMed exists</h2>
+            <p
+              style="
+                font-size: 0.95rem;
+                color: var(--text2);
+                line-height: 1.7;
+                margin-bottom: 2rem;
+              "
+            >
+              Over 70 million people worldwide use sign language as their
+              primary means of communication. Yet in most hospitals and clinics,
+              no interpreter is available, leaving deaf and mute patients unable
+              to describe their symptoms clearly in moments that matter most.
+            </p>
+            <div class="why-points">
+              <div class="why-point">
+                <div class="wp-icon fi-blue">
+                  <i class="fas fa-shield-halved"></i>
+                </div>
+                <div>
+                  <div class="wp-title">Dignity in care</div>
+                  <div class="wp-desc">
+                    Every patient deserves to express pain, fear, and symptoms
+                    without relying on gestures or writing on paper under
+                    stress.
+                  </div>
+                </div>
+              </div>
+              <div class="why-point">
+                <div class="wp-icon fi-green"><i class="fas fa-clock"></i></div>
+                <div>
+                  <div class="wp-title">Speed in emergencies</div>
+                  <div class="wp-desc">
+                    Critical seconds matter. SignMed's real-time detection means
+                    a patient can say "I can't breathe" in sign language and the
+                    doctor reads it instantly.
+                  </div>
+                </div>
+              </div>
+              <div class="why-point">
+                <div class="wp-icon fi-teal">
+                  <i class="fas fa-handshake"></i>
+                </div>
+                <div>
+                  <div class="wp-title">No interpreter needed</div>
+                  <div class="wp-desc">
+                    Works without a human interpreter present. Any doctor,
+                    anywhere, can communicate clearly with a deaf or mute
+                    patient using just two browser tabs.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ══════════ IMPACT ══════════ -->
+    <section class="impact-section">
+      <div class="section-wrap">
+        <div class="centered">
+          <span class="eyebrow eyebrow-blue">Impact</span>
+          <h2 class="section-title">Designed for those who need it most</h2>
+        </div>
+        <div class="impact-grid">
+          <div class="impact-card">
+            <div class="impact-num" style="color: var(--blue)">70M+</div>
+            <div class="impact-lbl">
+              sign language users worldwide who need accessible healthcare
+            </div>
+          </div>
+          <div class="impact-card">
+            <div class="impact-num" style="color: var(--green)">500ms</div>
+            <div class="impact-lbl">
+              gesture detection cycle - fast enough for real conversation
+            </div>
+          </div>
+          <div class="impact-card">
+            <div class="impact-num" style="color: var(--teal)">211+</div>
+            <div class="impact-lbl">
+              sign videos covering emergency and medical vocabulary
+            </div>
+          </div>
+          <div class="impact-card">
+            <div class="impact-num" style="color: var(--amber)">0</div>
+            <div class="impact-lbl">
+              human interpreters required - works in any hospital, anywhere
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- ══════════ CTA BANNER ══════════ -->
+    <section class="cta-section">
+      <div class="section-wrap">
+        <div class="cta-banner">
+          <h2 class="cta-banner-title">
+            Start a conversation<br />
+            <em
+              style="
+                font-family: var(--serif);
+                font-style: italic;
+                color: var(--blue);
+              "
+              >right now</em
+            >
+          </h2>
+          <p class="cta-banner-sub">
+            Open the patient and doctor screens in separate browser tabs. No
+            login, no installation. Just open and start communicating.
+          </p>
+          <div class="cta-banner-btns">
+            <a href="/patient" class="cta-btn cta-primary">
+              <i class="fas fa-hand-sparkles"></i> Patient Screen
+            </a>
+            <a href="/doctor" class="cta-btn cta-secondary">
+              <i class="fas fa-stethoscope"></i> Doctor Screen
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════ FOOTER ══════════ -->
+    <footer>
+      <div class="footer-inner">
+        <div class="footer-top">
+          <div>
+            <a href="/" class="footer-brand">
+              <div class="footer-logo"><i class="fas fa-hands"></i></div>
+              <span class="footer-brand-name">SignMed</span>
+            </a>
+            <p class="footer-tagline">
+              Real-time sign language communication<br />
+              for patient–doctor interaction.<br />
+              Built for those who need it most.
+            </p>
+          </div>
+          <div>
+            <div class="footer-col-title">Screens</div>
+            <div class="footer-links">
+              <a href="/patient" class="footer-link">Patient Screen</a>
+              <a href="/doctor" class="footer-link">Doctor Screen</a>
+              <a href="/" class="footer-link">Home</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">Features</div>
+            <div class="footer-links">
+              <a href="#features" class="footer-link">Sign Detection</a>
+              <a href="#features" class="footer-link">Video Playback</a>
+              <a href="#features" class="footer-link">Text-to-Speech</a>
+              <a href="#vocab" class="footer-link">Sign Vocabulary</a>
+            </div>
+          </div>
+          <div>
+            <div class="footer-col-title">About</div>
+            <div class="footer-links">
+              <a href="#how" class="footer-link">How It Works</a>
+              <a href="#why" class="footer-link">Our Mission</a>
+              <a href="/api/debug/videos" class="footer-link">System Status</a>
+            </div>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span
+            >© 2025 SignMed - Medical Sign Language Communication System</span
+          >
+          <span class="footer-badge">System Online</span>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const toggle = document.getElementById("themeToggle");
+      const body = document.body;
+
+      if (localStorage.getItem("theme") === "light") {
+        body.classList.add("light");
+        toggle.innerHTML = '<i class="fas fa-sun"></i>';
+      }
+
+      toggle.onclick = () => {
+        body.classList.toggle("light");
+
+        if (body.classList.contains("light")) {
+          localStorage.setItem("theme", "light");
+          toggle.innerHTML = '<i class="fas fa-sun"></i>';
+        } else {
+          localStorage.setItem("theme", "dark");
+          toggle.innerHTML = '<i class="fas fa-moon"></i>';
+        }
+      };
+    </script>
+  </body>
+</html>

@@ -1,0 +1,261 @@
+<!doctype html>
+
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>SignMed Reverse Translator</title>
+
+    ```
+    <style>
+      body {
+        margin: 0;
+        font-family:
+          Segoe UI,
+          sans-serif;
+        background: linear-gradient(120deg, #eef2ff, #f8fbff);
+      }
+
+      .header {
+        padding: 20px 60px;
+        font-size: 24px;
+        font-weight: 600;
+        color: #4a5cff;
+      }
+
+      .main {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        margin-top: 20px;
+      }
+
+      .title {
+        font-size: 54px;
+        font-weight: 700;
+      }
+
+      .title span {
+        color: #4a5cff;
+      }
+
+      .subtitle {
+        margin-top: 10px;
+        font-size: 18px;
+        color: #666;
+      }
+
+      .input-card {
+        margin-top: 35px;
+        background: white;
+        padding: 22px 30px;
+        border-radius: 16px;
+        box-shadow: 0px 12px 35px rgba(0, 0, 0, 0.08);
+      }
+
+      .input-card input {
+        width: 420px;
+        padding: 14px;
+        border-radius: 8px;
+        border: 1px solid #ddd;
+        font-size: 15px;
+      }
+
+      .translate-btn {
+        margin-left: 12px;
+        padding: 14px 28px;
+        border: none;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #4a5cff, #7c8cff);
+        color: white;
+        font-size: 15px;
+        cursor: pointer;
+      }
+
+      .translate-btn:hover {
+        opacity: 0.9;
+      }
+
+      .mic-btn {
+        margin-left: 10px;
+        padding: 14px 18px;
+        border: none;
+        border-radius: 8px;
+        background: #4a5cff;
+        color: white;
+        font-size: 16px;
+        cursor: pointer;
+      }
+
+      .mic-btn:hover {
+        background: #dde3ff;
+        color: #4a5cff;
+      }
+
+      .video-card {
+        margin-top: 40px;
+        width: 900px;
+        height: 480px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0px 18px 45px rgba(0, 0, 0, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .sign-video {
+        height: 450px;
+        border-radius: 14px;
+      }
+
+      .stats {
+        margin-top: 35px;
+        display: flex;
+        gap: 60px;
+      }
+
+      .stat {
+        background: white;
+        padding: 18px 28px;
+        border-radius: 14px;
+        box-shadow: 0px 6px 18px rgba(0, 0, 0, 0.08);
+        text-align: center;
+      }
+
+      .stat span {
+        display: block;
+        font-size: 26px;
+        font-weight: 600;
+        color: #4a5cff;
+      }
+
+      .stat small {
+        color: #666;
+        font-size: 13px;
+        letter-spacing: 0.5px;
+      }
+    </style>
+    ```
+  </head>
+
+  <body>
+    <div class="header">🤟 SignMed</div>
+
+    ```
+    <div class="main">
+      <div class="title">Text to <span>Sign</span> Converter</div>
+
+      <div class="subtitle">
+        Convert typed or spoken text into sign-language gestures instantly
+      </div>
+
+      <form method="POST" id="translateForm" class="input-card">
+        <input
+          type="text"
+          name="sentence"
+          id="textInput"
+          placeholder="Type sentence or use mic"
+          value="{{ sentence }}"
+        />
+
+        <button type="submit" class="translate-btn">Translate</button>
+
+        <button type="button" class="mic-btn" onclick="startMic()">🎤</button>
+      </form>
+
+      <!-- VIDEO PLAYER -->
+
+      <div class="video-card">
+        {% if videos %}
+
+        <video
+          id="signPlayer"
+          class="sign-video"
+          autoplay
+          muted
+          playsinline
+        ></video>
+
+        <script>
+          let videoList = [
+            {% for video in videos %}
+            "{{ url_for('static', filename='videos/' + video) }}",
+            {% endfor %}
+          ];
+
+          let player = document.getElementById("signPlayer");
+          let index = 0;
+
+          function playNextVideo() {
+            if (index < videoList.length) {
+              player.src = videoList[index];
+              player.load();
+              player.play();
+              index++;
+            }
+          }
+
+          player.addEventListener("ended", playNextVideo);
+
+          if (videoList.length > 0) {
+            playNextVideo();
+          }
+        </script>
+
+        {% else %}
+
+        <span style="color: #888; font-size: 18px">
+          Sign animation will appear here
+        </span>
+
+        {% endif %}
+      </div>
+
+      <!-- STATS -->
+
+      <div class="stats">
+        <div class="stat">
+          <span>200+</span>
+          <small>SIGNS AVAILABLE</small>
+        </div>
+
+        <div class="stat">
+          <span>90%</span>
+          <small>TRANSLATION ACCURACY</small>
+        </div>
+
+        <div class="stat">
+          <span>AI</span>
+          <small>VIDEO TRANSLATION</small>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function startMic() {
+        const SpeechRecognition =
+          window.SpeechRecognition || window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+          alert("Speech recognition not supported in this browser");
+          return;
+        }
+
+        let recognition = new SpeechRecognition();
+
+        recognition.lang = "en-US";
+        recognition.start();
+
+        recognition.onresult = function (event) {
+          let speechText = event.results[0][0].transcript;
+
+          document.getElementById("textInput").value = speechText.toUpperCase();
+
+          document.getElementById("translateForm").submit();
+        };
+      }
+    </script>
+    ```
+  </body>
+</html>

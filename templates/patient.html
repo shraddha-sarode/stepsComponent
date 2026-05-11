@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SignMed · Patient</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Fraunces:ital,wght@0,300;0,600;1,300&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --bg: #0d1117;
+        --surface: #161b22;
+        --card: #1c2230;
+        --border: #2a3344;
+        --accent: #3b82f6;
+        --accent-glow: #3b82f622;
+        --green: #22c55e;
+        --green-dim: #16a34a44;
+        --text: #e6edf3;
+        --muted: #7d8fa3;
+        --radius-sm: 8px;
+      }
+
+      html,
+      body {
+        height: 100%;
+        width: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "DM Sans", sans-serif;
+        overflow: hidden;
+      }
+
+      /* ── HEADER ── */
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1.4rem;
+        height: 52px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        position: relative;
+        z-index: 10;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+      }
+      .brand-logo {
+        width: 30px;
+        height: 30px;
+        background: var(--accent);
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        font-size: 0.85rem;
+        color: #fff;
+      }
+      .brand-name {
+        font-family: "Fraunces", serif;
+        font-size: 1.1rem;
+        font-weight: 600;
+      }
+      .role-badge {
+        font-size: 0.67rem;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        padding: 0.24rem 0.72rem;
+        border-radius: 20px;
+        background: var(--green-dim);
+        color: var(--green);
+        border: 1px solid var(--green);
+      }
+      .hdr-right {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .btn-icon {
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        font-size: 0.8rem;
+        transition: all 0.18s;
+      }
+      .btn-icon:hover {
+        background: var(--card);
+        color: var(--text);
+      }
+
+      /* ════════════════════════════════════════
+       MAIN LAYOUT  —  two equal columns
+       Left  = camera
+       Right = sign-video player (full height)
+       Both stretch to fill the remaining viewport.
+    ════════════════════════════════════════ */
+      .layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr; /* ← equal halves */
+        height: calc(100vh - 52px);
+      }
+
+      /* ── LEFT: camera panel ── */
+      .cam-panel {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        border-right: 1px solid var(--border);
+        background: #000;
+        overflow: hidden;
+      }
+
+      /* top bar inside camera */
+      .cam-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.55rem 1rem;
+        background: rgba(22, 27, 34, 0.88);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+        z-index: 2;
+      }
+      .cam-lbl {
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .live-dot {
+        display: flex;
+        align-items: center;
+        gap: 0.38rem;
+        font-size: 0.68rem;
+        color: var(--green);
+        font-weight: 700;
+      }
+      .live-dot::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--green);
+        animation: blink 1.4s ease-in-out infinite;
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.25;
+        }
+      }
+
+      /* camera image fills remaining height */
+      .cam-feed {
+        flex: 1;
+        position: relative;
+        overflow: hidden;
+      }
+      .cam-feed img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      /* corner brackets */
+      .cam-feed .corner {
+        position: absolute;
+        width: 22px;
+        height: 22px;
+        border-color: var(--accent);
+        border-style: solid;
+        opacity: 0.75;
+      }
+      .c-tl {
+        top: 10px;
+        left: 10px;
+        border-width: 2px 0 0 2px;
+      }
+      .c-tr {
+        top: 10px;
+        right: 10px;
+        border-width: 2px 2px 0 0;
+      }
+      .c-bl {
+        bottom: 10px;
+        left: 10px;
+        border-width: 0 0 2px 2px;
+      }
+      .c-br {
+        bottom: 10px;
+        right: 10px;
+        border-width: 0 2px 2px 0;
+      }
+
+      /* detection chip at bottom of camera */
+      .detect-chip {
+        position: absolute;
+        bottom: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(13, 17, 23, 0.88);
+        backdrop-filter: blur(10px);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 0.3rem 0.9rem;
+        font-size: 0.76rem;
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        white-space: nowrap;
+        z-index: 3;
+      }
+      .detect-chip .d-word {
+        font-weight: 700;
+        color: var(--accent);
+      }
+      .detect-chip .d-conf {
+        color: var(--muted);
+        font-size: 0.68rem;
+      }
+
+      /* signing info overlay — compact strip at TOP of camera */
+      .sign-info-bar {
+        position: absolute;
+        top: 44px;
+        left: 0;
+        right: 0;
+        z-index: 4;
+        background: rgba(13, 17, 23, 0.82);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+        padding: 0.45rem 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+      }
+      .sign-info-label {
+        font-family: "Fraunces", serif;
+        font-size: 1rem;
+        font-weight: 300;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 45%;
+        transition: opacity 0.12s ease;
+      }
+      .sign-info-label.detected {
+        color: var(--green);
+      }
+      .sign-info-sentence {
+        flex: 1;
+        font-size: 0.75rem;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .acc-mini {
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .action-mini {
+        display: flex;
+        gap: 0.35rem;
+        flex-shrink: 0;
+      }
+      .mini-btn {
+        padding: 0.24rem 0.55rem;
+        border-radius: 6px;
+        font-size: 0.68rem;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        transition: all 0.16s;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        white-space: nowrap;
+      }
+      .mini-btn-p {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+      .mini-btn-p:hover {
+        background: #2563eb;
+      }
+      .mini-btn-g {
+        background: transparent;
+        color: var(--muted);
+      }
+      .mini-btn-g:hover {
+        background: var(--card);
+        color: var(--text);
+      }
+
+      /* ── RIGHT: doctor video panel ── */
+      .video-panel {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        background: #000;
+        overflow: hidden;
+      }
+
+      /* top bar inside video panel */
+      .vid-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.55rem 1rem;
+        background: rgba(22, 27, 34, 0.88);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+        z-index: 2;
+      }
+      .vid-lbl {
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+      }
+      .vid-lbl-icon {
+        width: 20px;
+        height: 20px;
+        border-radius: 5px;
+        background: var(--accent-glow);
+        color: var(--accent);
+        display: grid;
+        place-items: center;
+        font-size: 0.65rem;
+      }
+
+      /* The actual video fills full remaining height — mirrors camera exactly */
+      .vid-stage {
+        flex: 1;
+        position: relative;
+        overflow: hidden;
+        background: #000;
+      }
+
+      /* two video elements swapping — A/B for zero-gap playback */
+      .vid-stage video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: contain; /* show full sign gesture */
+        display: block;
+        transition: opacity 0.08s linear;
+      }
+      #vid-a {
+        opacity: 1;
+        z-index: 1;
+      }
+      #vid-b {
+        opacity: 0;
+        z-index: 0;
+      }
+
+      /* idle placeholder */
+      .vid-idle {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        color: var(--muted);
+        pointer-events: none;
+      }
+      .vid-idle i {
+        font-size: 2.4rem;
+        opacity: 0.15;
+      }
+      .vid-idle p {
+        font-size: 0.82rem;
+        opacity: 0.4;
+        text-align: center;
+        max-width: 200px;
+        line-height: 1.4;
+      }
+      .vid-idle.hidden {
+        display: none;
+      }
+
+      /* manual play overlay */
+      .play-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 5;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.55);
+      }
+      .play-overlay.show {
+        display: flex;
+      }
+      .play-btn-big {
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: var(--accent);
+        border: none;
+        color: #fff;
+        font-size: 1.5rem;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        box-shadow: 0 0 24px #3b82f660;
+        transition: transform 0.15s;
+      }
+      .play-btn-big:hover {
+        transform: scale(1.1);
+      }
+
+      /* counter badge */
+      .vid-counter {
+        position: absolute;
+        top: 8px;
+        right: 9px;
+        z-index: 4;
+        font-size: 0.65rem;
+        font-weight: 700;
+        background: rgba(0, 0, 0, 0.72);
+        color: #fff;
+        padding: 0.15rem 0.5rem;
+        border-radius: 7px;
+        display: none;
+      }
+
+      /* info strip at bottom of video panel */
+      .vid-info-bar {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 4;
+        background: rgba(13, 17, 23, 0.88);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid var(--border);
+        padding: 0.45rem 0.9rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.32rem;
+      }
+      .vid-sentence {
+        font-size: 0.8rem;
+        font-weight: 500;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .vid-sentence.hidden {
+        display: none;
+      }
+      .word-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.28rem;
+      }
+      .pill {
+        font-size: 0.63rem;
+        font-weight: 700;
+        padding: 0.14rem 0.48rem;
+        border-radius: 9px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        transition: all 0.15s;
+      }
+      .pill.active {
+        background: var(--accent-glow);
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .pill.done {
+        background: var(--green-dim);
+        border-color: var(--green);
+        color: var(--green);
+      }
+
+      /* waiting label in info bar */
+      .vid-waiting {
+        font-size: 0.76rem;
+        color: var(--muted);
+        font-style: italic;
+      }
+      .vid-waiting.hidden {
+        display: none;
+      }
+
+      /* toast */
+      .toast {
+        position: fixed;
+        bottom: 18px;
+        right: 18px;
+        z-index: 999;
+        background: var(--accent);
+        color: #fff;
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 0.5rem 0.95rem;
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        gap: 0.42rem;
+        box-shadow: 0 4px 22px #0009;
+        transform: translateY(70px);
+        opacity: 0;
+        transition: all 0.3s ease;
+      }
+      .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      ::-webkit-scrollbar {
+        width: 3px;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 3px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ── HEADER ── -->
+    <header>
+      <div class="brand">
+        <div class="brand-logo"><i class="fas fa-hands"></i></div>
+        <span class="brand-name">SignMed</span>
+      </div>
+      <span class="role-badge"
+        ><i
+          class="fas fa-user"
+          style="margin-right: 0.3rem; font-size: 0.6rem"
+        ></i
+        >Patient</span
+      >
+      <div class="hdr-right">
+        <button class="btn-icon" onclick="speakSentence()" title="Speak">
+          <i class="fas fa-volume-up"></i>
+        </button>
+        <button class="btn-icon" onclick="clearDisplay()" title="Clear">
+          <i class="fas fa-rotate-left"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- ── MAIN ── -->
+    <div class="layout">
+      <!-- LEFT: Camera -->
+      <div class="cam-panel">
+        <div class="cam-topbar">
+          <span class="cam-lbl">Live Camera</span>
+          <span class="live-dot">Live</span>
+        </div>
+
+        <!-- signing info overlay bar -->
+        <div class="sign-info-bar">
+          <span class="sign-info-label" id="label">Waiting…</span>
+          <span class="sign-info-sentence" id="sentence-mini"
+            >Start signing…</span
+          >
+          <span class="acc-mini" id="acc-mini">0%</span>
+          <div class="action-mini">
+            <button class="mini-btn mini-btn-p" onclick="speakSentence()">
+              <i class="fas fa-volume-up"></i> Speak
+            </button>
+            <button class="mini-btn mini-btn-g" onclick="clearDisplay()">
+              <i class="fas fa-rotate-left"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="cam-feed">
+          <img src="/video" alt="Camera" />
+          <div class="corner c-tl"></div>
+          <div class="corner c-tr"></div>
+          <div class="corner c-bl"></div>
+          <div class="corner c-br"></div>
+          <div class="detect-chip">
+            <span>Sign:</span>
+            <span class="d-word" id="badge-label">—</span>
+            <span class="d-conf" id="badge-conf"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Doctor's sign-language video (full height, same as camera) -->
+      <div class="video-panel">
+        <div class="vid-topbar">
+          <div class="vid-lbl">
+            <div class="vid-lbl-icon"><i class="fas fa-user-doctor"></i></div>
+            Doctor's Reply
+          </div>
+          <span class="vid-counter" id="vid-counter"></span>
+        </div>
+
+        <div class="vid-stage" id="vid-stage">
+          <!-- idle placeholder -->
+          <div class="vid-idle" id="vid-idle">
+            <i class="fas fa-comment-medical"></i>
+            <p>Doctor's sign language reply will play here</p>
+          </div>
+
+          <!-- TWO video elements — swap A/B for gapless playback -->
+          <video id="vid-a" muted playsinline preload="auto"></video>
+          <video id="vid-b" muted playsinline preload="auto"></video>
+
+          <!-- manual play overlay -->
+          <div class="play-overlay" id="play-overlay">
+            <button class="play-btn-big" onclick="manualPlay()">
+              <i class="fas fa-play"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- info bar at bottom of video -->
+        <div class="vid-info-bar">
+          <div class="vid-sentence hidden" id="vid-sentence"></div>
+          <div class="word-pills" id="word-pills"></div>
+          <div class="vid-waiting" id="vid-waiting">
+            Waiting for doctor's response…
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- /layout -->
+
+    <div class="toast" id="toast">
+      <i class="fas fa-comment-medical"></i>&nbsp; New message from doctor
+    </div>
+
+    <script>
+      // ════════════════════════════════════════════════════
+      //  STATE
+      // ════════════════════════════════════════════════════
+      let lastLabel = "";
+      let lastPushSent = "";
+      let lastDoctorTs = 0;
+      let videoQueue = [];
+      let currentIdx = 0;
+      let activeVid = "a"; // which <video> is currently showing
+
+      // ════════════════════════════════════════════════════
+      //  DOM REFS (grabbed once)
+      // ════════════════════════════════════════════════════
+      const vidA = document.getElementById("vid-a");
+      const vidB = document.getElementById("vid-b");
+      const vidIdle = document.getElementById("vid-idle");
+      const vidCounter = document.getElementById("vid-counter");
+      const playOverlay = document.getElementById("play-overlay");
+      const wordPillsEl = document.getElementById("word-pills");
+      const vidSentEl = document.getElementById("vid-sentence");
+      const vidWaiting = document.getElementById("vid-waiting");
+
+      // ════════════════════════════════════════════════════
+      //  A/B SWAP — gapless video playback
+      //  While vid-A plays clip N, vid-B silently preloads clip N+1.
+      //  On 'ended', we swap z-index and opacity instantly.
+      // ════════════════════════════════════════════════════
+      function activeEl() {
+        return activeVid === "a" ? vidA : vidB;
+      }
+      function standbyEl() {
+        return activeVid === "a" ? vidB : vidA;
+      }
+
+      function preloadNext(idx) {
+        if (idx >= videoQueue.length) return;
+        const el = standbyEl();
+        el.src = `/static/videos/${videoQueue[idx]}`;
+        el.load(); // preload — don't play yet
+      }
+
+      function swapAndPlay(idx) {
+        if (idx >= videoQueue.length) {
+          // Queue finished
+          vidCounter.style.display = "none";
+          document.querySelectorAll(".pill").forEach((p) => {
+            p.classList.remove("active");
+            p.classList.add("done");
+          });
+          return;
+        }
+
+        currentIdx = idx;
+        vidCounter.textContent = `${idx + 1} / ${videoQueue.length}`;
+        vidCounter.style.display = "block";
+
+        // Update pills
+        document.querySelectorAll(".pill").forEach((p, i) => {
+          p.classList.remove("active", "done");
+          if (i < idx) p.classList.add("done");
+          if (i === idx) p.classList.add("active");
+        });
+
+        const incoming = standbyEl(); // already preloaded
+        const outgoing = activeEl();
+
+        // Swap which is "active"
+        activeVid = activeVid === "a" ? "b" : "a";
+
+        // Bring incoming to front instantly
+        incoming.style.zIndex = "2";
+        incoming.style.opacity = "1";
+        outgoing.style.zIndex = "1";
+        outgoing.style.opacity = "0";
+
+        // Play
+        const p = incoming.play();
+        if (p !== undefined) {
+          p.catch((err) => {
+            console.warn("Autoplay blocked:", err.message);
+            playOverlay.classList.add("show");
+          });
+        }
+
+        // Preload next clip while this one plays
+        preloadNext(idx + 1);
+      }
+
+      // Wire "ended" on both elements — fires when current clip finishes
+      function onEnded(idx) {
+        swapAndPlay(idx + 1);
+      }
+
+      // We need to know which index each element is playing.
+      // Track via a dataset attribute.
+      vidA.addEventListener("ended", () =>
+        onEnded(Number(vidA.dataset.idx || 0)),
+      );
+      vidB.addEventListener("ended", () =>
+        onEnded(Number(vidB.dataset.idx || 0)),
+      );
+
+      vidA.addEventListener("playing", () =>
+        playOverlay.classList.remove("show"),
+      );
+      vidB.addEventListener("playing", () =>
+        playOverlay.classList.remove("show"),
+      );
+
+      vidA.addEventListener("error", () => {
+        console.warn("vidA error");
+        onEnded(Number(vidA.dataset.idx || 0));
+      });
+      vidB.addEventListener("error", () => {
+        console.warn("vidB error");
+        onEnded(Number(vidB.dataset.idx || 0));
+      });
+
+      // ════════════════════════════════════════════════════
+      //  KICK OFF PLAYBACK — first clip
+      // ════════════════════════════════════════════════════
+      function startQueue() {
+        if (videoQueue.length === 0) return;
+
+        vidIdle.classList.add("hidden");
+        currentIdx = 0;
+        activeVid = "a"; // reset
+
+        // Reset both elements
+        vidA.style.opacity = "0";
+        vidA.style.zIndex = "1";
+        vidB.style.opacity = "0";
+        vidB.style.zIndex = "0";
+
+        // Load first clip into A (standby = B before swap, but we start directly)
+        vidA.src = `/static/videos/${videoQueue[0]}`;
+        vidA.dataset.idx = "0";
+        vidA.load();
+
+        // Preload second clip into B
+        if (videoQueue.length > 1) {
+          vidB.src = `/static/videos/${videoQueue[1]}`;
+          vidB.dataset.idx = "1";
+          vidB.load();
+        }
+
+        // Bring A front and play
+        vidA.style.zIndex = "2";
+        vidA.style.opacity = "1";
+        activeVid = "a";
+
+        const p = vidA.play();
+        if (p !== undefined) {
+          p.catch((err) => {
+            console.warn("Autoplay blocked:", err.message);
+            playOverlay.classList.add("show");
+          });
+        }
+
+        preloadNext(2); // preload third
+      }
+
+      // We need to update dataset.idx as each clip ends so onEnded knows the index.
+      // Override swapAndPlay to set dataset.idx on the incoming element.
+      const _origSwapAndPlay = swapAndPlay;
+      // Monkey-patch to track idx on each element
+      function swapAndPlayTracked(idx) {
+        if (idx >= videoQueue.length) {
+          vidCounter.style.display = "none";
+          document.querySelectorAll(".pill").forEach((p) => {
+            p.classList.remove("active");
+            p.classList.add("done");
+          });
+          return;
+        }
+
+        currentIdx = idx;
+        vidCounter.textContent = `${idx + 1} / ${videoQueue.length}`;
+        vidCounter.style.display = "block";
+
+        document.querySelectorAll(".pill").forEach((p, i) => {
+          p.classList.remove("active", "done");
+          if (i < idx) p.classList.add("done");
+          if (i === idx) p.classList.add("active");
+        });
+
+        const incoming = standbyEl();
+        const outgoing = activeEl();
+
+        // incoming was already preloaded with the right src from previous step
+        incoming.dataset.idx = String(idx);
+
+        activeVid = activeVid === "a" ? "b" : "a";
+
+        incoming.style.zIndex = "2";
+        incoming.style.opacity = "1";
+        outgoing.style.zIndex = "1";
+        outgoing.style.opacity = "0";
+        outgoing.pause();
+
+        const p = incoming.play();
+        if (p !== undefined) {
+          p.catch((err) => {
+            console.warn("Autoplay blocked:", err.message);
+            playOverlay.classList.add("show");
+          });
+        }
+
+        // Preload next into standby (which is now outgoing)
+        const nextIdx = idx + 1;
+        if (nextIdx < videoQueue.length) {
+          const nextEl = standbyEl(); // after swap, standby = outgoing
+          nextEl.src = `/static/videos/${videoQueue[nextIdx]}`;
+          nextEl.dataset.idx = String(nextIdx);
+          nextEl.load();
+        }
+      }
+
+      // Override the onEnded to use tracked version
+      vidA.removeEventListener("ended", () =>
+        onEnded(Number(vidA.dataset.idx || 0)),
+      );
+      vidB.removeEventListener("ended", () =>
+        onEnded(Number(vidB.dataset.idx || 0)),
+      );
+      vidA.addEventListener("ended", () =>
+        swapAndPlayTracked(Number(vidA.dataset.idx || 0) + 1),
+      );
+      vidB.addEventListener("ended", () =>
+        swapAndPlayTracked(Number(vidB.dataset.idx || 0) + 1),
+      );
+
+      function manualPlay() {
+        playOverlay.classList.remove("show");
+        activeEl()
+          .play()
+          .catch((e) => console.warn(e));
+      }
+
+      // ════════════════════════════════════════════════════
+      //  SIGN DETECTION POLLING  (500ms)
+      // ════════════════════════════════════════════════════
+      setInterval(fetchPrediction, 500);
+      fetchPrediction();
+
+      function fetchPrediction() {
+        fetch("/get_prediction")
+          .then((r) => r.json())
+          .then((data) => {
+            updateSignDisplay(data);
+            const sent = (data.sentence || "").trim();
+            if (sent && sent !== lastPushSent) {
+              lastPushSent = sent;
+              pushToDoctor(data);
+            }
+          })
+          .catch((e) => console.error("Prediction poll error:", e));
+      }
+
+      function updateSignDisplay(data) {
+        const label = data.label || "Waiting…";
+        const labelEl = document.getElementById("label");
+
+        if (label !== lastLabel) {
+          labelEl.style.opacity = "0";
+          setTimeout(() => {
+            labelEl.textContent = label;
+            labelEl.style.opacity = "1";
+            const det = ![
+              "Waiting…",
+              "No Detection",
+              "Uncertain",
+              "No Hand",
+              "No Hand Detected",
+            ].includes(label);
+            labelEl.classList.toggle("detected", det);
+          }, 100);
+          lastLabel = label;
+        }
+
+        document.getElementById("badge-label").textContent = label;
+
+        const accStr = data.accuracy || "0%";
+        const accNum = parseFloat(accStr) || 0;
+        document.getElementById("acc-mini").textContent = accStr;
+        document.getElementById("badge-conf").textContent = accStr;
+
+        const sentMini = document.getElementById("sentence-mini");
+        if (data.sentence && data.sentence.trim()) {
+          sentMini.textContent = data.sentence;
+          sentMini.style.color = "var(--text)";
+        } else {
+          sentMini.textContent = "Start signing…";
+          sentMini.style.color = "var(--muted)";
+        }
+      }
+
+      function pushToDoctor(data) {
+        fetch("/api/patient/push", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sentence: data.sentence || "",
+            label: data.label || "",
+            accuracy: data.accuracy || "0%",
+          }),
+        }).catch((e) => console.error("Push error:", e));
+      }
+
+      // ════════════════════════════════════════════════════
+      //  DOCTOR REPLY POLLING  (1s)
+      // ════════════════════════════════════════════════════
+      setInterval(pollDoctor, 1000);
+
+      function pollDoctor() {
+        fetch("/api/patient/poll")
+          .then((r) => r.json())
+          .then((data) => {
+            const ts = Number(data.timestamp) || 0;
+            if (ts <= lastDoctorTs) return;
+            if (!Array.isArray(data.videos) || data.videos.length === 0) return;
+            lastDoctorTs = ts;
+            loadDoctorReply(data);
+            showToast();
+          })
+          .catch((e) => console.error("Doctor poll error:", e));
+      }
+
+      function loadDoctorReply(data) {
+        videoQueue = data.videos || [];
+
+        // Show sentence
+        const sent = (data.sentence || "").trim();
+        if (sent) {
+          vidSentEl.textContent = sent;
+          vidSentEl.classList.remove("hidden");
+        }
+        vidWaiting.classList.add("hidden");
+
+        // Word pills
+        wordPillsEl.innerHTML = videoQueue
+          .map(
+            (v, i) =>
+              `<span class="pill" id="pill-${i}">${v.replace(".mp4", "")}</span>`,
+          )
+          .join("");
+
+        // Start playback
+        startQueue();
+      }
+
+      // ════════════════════════════════════════════════════
+      //  SPEAK / CLEAR
+      // ════════════════════════════════════════════════════
+      function speakSentence() {
+        const text = document
+          .getElementById("sentence-mini")
+          .textContent.trim();
+        if (!text || text === "Start signing…") {
+          alert("No transcription yet — please sign something first.");
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(text);
+        utt.lang = "en-US";
+        window.speechSynthesis.speak(utt);
+      }
+
+      function clearDisplay() {
+        lastPushSent = "";
+        const labelEl = document.getElementById("label");
+        labelEl.textContent = "Waiting…";
+        labelEl.classList.remove("detected");
+        document.getElementById("sentence-mini").textContent = "Start signing…";
+        document.getElementById("sentence-mini").style.color = "var(--muted)";
+        document.getElementById("acc-mini").textContent = "0%";
+        document.getElementById("badge-label").textContent = "—";
+      }
+
+      // ════════════════════════════════════════════════════
+      //  TOAST
+      // ════════════════════════════════════════════════════
+      function showToast() {
+        const t = document.getElementById("toast");
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 3500);
+      }
+
+      document.getElementById("label").style.transition = "opacity .1s ease";
+    </script>
+  </body>
+</html>
